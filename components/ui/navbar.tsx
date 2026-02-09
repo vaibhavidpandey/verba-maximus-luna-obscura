@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MoonStar, Sparkles, Wand2, Grid3X3, Ticket, Download, ToggleLeft, ToggleRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
+
 
 const links = [
   { href: "/", label: "Home", icon: MoonStar },
@@ -15,22 +17,29 @@ const links = [
 ];
 
 export function Navbar({
-  onToggleAura,
-  auraEnabled,
+  onToggleVeil,
+  veilOn,
 }: {
-  onToggleAura: () => void;
-  auraEnabled: boolean;
+  onToggleVeil: () => void;
+  veilOn: boolean;
 }) {
+
   const path = usePathname();
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-ink/55 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link href="/" className="group flex items-center gap-3">
-          <div className="relative h-10 w-10 rounded-full border border-gold/30 bg-obsidian shadow-glow">
-            <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(214,181,109,0.35),rgba(0,0,0,0)_55%)] animate-pulseGlow" />
-            <div className="absolute inset-[8px] rounded-full border border-gold/30" />
-          </div>
+          <div className="relative h-10 w-10 rounded-full border border-gold/30 bg-obsidian shadow-glow overflow-hidden">
+  <Image
+    src="/vm-logo.png"
+    alt="Verba Maximus"
+    fill
+    className="object-cover"
+    priority
+  />
+</div>
+
           <div className="leading-tight">
             <div className="font-display text-lg tracking-wide text-gold-2">
               Verba Maximus
@@ -62,17 +71,19 @@ export function Navbar({
         </nav>
 
         <button
-          onClick={onToggleAura}
-          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs text-ash hover:text-gold-2 hover:border-gold/30 hover:shadow-glow transition"
-          title="Toggle cursor aura"
-        >
-          {auraEnabled ? (
-            <ToggleRight className="h-4 w-4" />
-          ) : (
-            <ToggleLeft className="h-4 w-4" />
-          )}
-          Aura
-        </button>
+  onClick={onToggleVeil}
+  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs text-ash hover:text-gold-2 hover:border-gold/30 hover:shadow-glow transition"
+  title={veilOn ? "Lower it." : "Lift the Veil"}
+
+>
+  {veilOn ? (
+    <ToggleRight className="h-4 w-4" />
+  ) : (
+    <ToggleLeft className="h-4 w-4" />
+  )}
+  Veil
+</button>
+
       </div>
 
       {/* mobile nav */}

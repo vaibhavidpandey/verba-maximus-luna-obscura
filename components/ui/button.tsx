@@ -1,5 +1,14 @@
+import React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+
+const variants = {
+  gold: "border-gold/30 bg-gold/10 text-gold-2 hover:bg-gold/15 hover:shadow-glow",
+  ghost:
+    "border-white/10 bg-white/5 text-ash hover:text-gold-2 hover:border-gold/30 hover:bg-white/8",
+} as const;
+
+type Variant = keyof typeof variants;
 
 type Props =
   | ({
@@ -19,10 +28,6 @@ type Props =
 export function Button(props: Props) {
   const base =
     "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm transition border";
-  const variants = {
-    gold: "border-gold/30 bg-gold/10 text-gold-2 hover:bg-gold/15 hover:shadow-glow",
-    ghost: "border-white/10 bg-white/5 text-ash hover:text-gold-2 hover:border-gold/30 hover:bg-white/8",
-  } as const;
 
   // @ts-expect-error discriminated union by href
   if (props.href) {
@@ -30,7 +35,7 @@ export function Button(props: Props) {
     return (
       <Link
         href={href}
-        className={cn(base, variants[variant], className)}
+        className={cn(base, variants[(variant ?? "gold") as Variant], className)}
         {...rest}
       >
         {children}
@@ -42,7 +47,7 @@ export function Button(props: Props) {
   return (
     <button
       onClick={onClick}
-      className={cn(base, variants[variant], className)}
+      className={cn(base, variants[(variant ?? "gold") as Variant], className)}
       {...rest}
     >
       {children}

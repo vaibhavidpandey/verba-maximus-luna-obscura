@@ -1,4 +1,7 @@
+"use client";
+
 import { cn } from "@/lib/utils";
+import { FloatTitle } from "@/components/ui/float-title";
 
 export function Section({
   eyebrow,
@@ -9,10 +12,11 @@ export function Section({
 }: {
   eyebrow?: string;
   title: string;
-  desc?: string;
+  desc?: React.ReactNode; // allow components
   children: React.ReactNode;
   className?: string;
 }) {
+
   return (
     <section className={cn("py-14", className)}>
       <div className="mx-auto max-w-6xl px-4">
@@ -23,9 +27,11 @@ export function Section({
               {eyebrow}
             </div>
           ) : null}
+
           <h2 className="mt-4 font-display text-3xl tracking-wide text-gold-2 md:text-4xl">
-            {title}
+            <FloatTitle text={title} />
           </h2>
+
           {desc ? (
             <p className="mt-3 text-base text-ash/85 md:text-lg">{desc}</p>
           ) : null}

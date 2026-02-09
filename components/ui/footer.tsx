@@ -9,7 +9,7 @@ export function Footer() {
           <div>
             <div className="font-display text-xl text-gold-2">Luna Obscura</div>
             <p className="mt-2 text-sm text-ash/80 max-w-sm">
-              The dark side of the moon, but make it literary. Built for Verba Maximus.
+              Built for Verba Maximus.
             </p>
           </div>
 

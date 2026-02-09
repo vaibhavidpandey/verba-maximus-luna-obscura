@@ -2,39 +2,30 @@
 
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { QUIZ, RESULT_MAP, type Axis } from "@/lib/quiz";
+import { QUIZ_QUESTIONS, scoreQuiz, type QuizAxis } from "@/lib/quiz";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sparkles, RotateCcw } from "lucide-react";
 
-type Scores = Record<Axis, number>;
+const axes: QuizAxis[] = ["mystery", "words", "performance", "creative", "strategy", "culture"];
 
-const axes: Axis[] = ["mystery", "words", "performance", "argument", "writing", "myth"];
-
-function emptyScores(): Scores {
-  return { mystery: 0, words: 0, performance: 0, argument: 0, writing: 0, myth: 0 };
-}
-
-export function MoonQuiz() {
+export function SortingHat() {
   const [step, setStep] = useState(0);
-  const [scores, setScores] = useState<Scores>(emptyScores());
-  const done = step >= QUIZ.length;
+  // answers[i] = option index chosen for question i
+  const [answers, setAnswers] = useState<number[]>([]);
+
+  const done = step >= QUIZ_QUESTIONS.length;
 
   const result = useMemo(() => {
-    const entries = axes.map((a) => [a, scores[a]] as const);
-    entries.sort((a, b) => b[1] - a[1]);
-    const top = entries[0]?.[0] ?? "writing";
-    return RESULT_MAP[top];
-  }, [scores]);
+    // Only compute once we’re done; otherwise keep it null so TS doesn’t yell.
+    if (!done) return null;
+    return scoreQuiz(answers);
+  }, [done, answers]);
 
   function pick(optionIdx: number) {
-    const q = QUIZ[step];
-    const o = q.options[optionIdx];
-    setScores((s) => {
-      const next = { ...s };
-      for (const [k, v] of Object.entries(o.scores)) {
-        next[k as Axis] += v ?? 0;
-      }
+    setAnswers((prev) => {
+      const next = [...prev];
+      next[step] = optionIdx;
       return next;
     });
     setStep((x) => x + 1);
@@ -42,8 +33,32 @@ export function MoonQuiz() {
 
   function reset() {
     setStep(0);
-    setScores(emptyScores());
+    setAnswers([]);
   }
+
+  // For the “Vibe meter” (live scores as you answer)
+  const liveScores = useMemo(() => {
+    const scores: Record<QuizAxis, number> = {
+      mystery: 0,
+      words: 0,
+      performance: 0,
+      creative: 0,
+      strategy: 0,
+      culture: 0,
+    };
+
+    for (let qi = 0; qi < answers.length; qi++) {
+      const q = QUIZ_QUESTIONS[qi];
+      const opt = q?.options?.[answers[qi]];
+      if (!opt) continue;
+
+      for (const k of Object.keys(opt.points) as QuizAxis[]) {
+        scores[k] += opt.points[k] ?? 0;
+      }
+    }
+
+    return scores;
+  }, [answers]);
 
   return (
     <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03] shadow-glow2">
@@ -54,10 +69,10 @@ export function MoonQuiz() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-ash/80">
               <Sparkles className="h-3.5 w-3.5 text-gold-2/80" />
-              Moonlit Sorting
+              The Sorting Hat
             </div>
             <div className="mt-3 font-display text-3xl text-gold-2">
-              {done ? "Your result" : `Question ${step + 1} / ${QUIZ.length}`}
+              {done ? "Your result" : `Question ${step + 1} / ${QUIZ_QUESTIONS.length}`}
             </div>
           </div>
 
@@ -73,7 +88,7 @@ export function MoonQuiz() {
           <AnimatePresence mode="wait">
             {!done ? (
               <motion.div
-                key={QUIZ[step].id}
+                key={QUIZ_QUESTIONS[step].id}
                 initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 exit={{ opacity: 0, y: -12, filter: "blur(8px)" }}
@@ -83,11 +98,11 @@ export function MoonQuiz() {
                 <div className="rounded-3xl border border-white/10 bg-obsidian/55 p-6">
                   <div className="text-xs text-ash/70">Prompt</div>
                   <div className="mt-2 font-display text-2xl text-gold-2">
-                    {QUIZ[step].prompt}
+                    {QUIZ_QUESTIONS[step].prompt}
                   </div>
 
                   <div className="mt-6 grid gap-3">
-                    {QUIZ[step].options.map((o, idx) => (
+                    {QUIZ_QUESTIONS[step].options.map((o, idx) => (
                       <button
                         key={o.label}
                         onClick={() => pick(idx)}
@@ -111,7 +126,7 @@ export function MoonQuiz() {
                   <div className="text-xs text-ash/70">Vibe meter</div>
                   <div className="mt-3 grid gap-2">
                     {axes.map((a) => (
-                      <Meter key={a} label={a} value={scores[a]} />
+                      <Meter key={a} label={a} value={liveScores[a]} />
                     ))}
                   </div>
                   <div className="mt-6 text-xs text-ash/70">
@@ -130,21 +145,49 @@ export function MoonQuiz() {
                 <div className="rounded-3xl border border-gold/25 bg-gold/10 p-7 shadow-glow2">
                   <div className="text-xs text-ash/70">You are</div>
                   <div className="mt-2 font-display text-3xl text-gold-2">
-                    {result.title}
+                    {result?.archetype}
                   </div>
-                  <div className="mt-2 text-sm text-ash/85">{result.subtitle}</div>
-                  <div className="mt-5 text-sm text-ash/85">{result.recommendation}</div>
+                  <div className="mt-2 text-sm text-ash/85">{result?.summary}</div>
+
+                  <div className="mt-5 text-xs text-ash/70">
+                    Top axes:{" "}
+                    <span className="text-ash/85">
+                      {result?.topAxes.map((a) => a).join(" + ")}
+                    </span>
+                  </div>
 
                   <div className="mt-6 rounded-2xl border border-white/10 bg-obsidian/50 p-4">
                     <div className="text-xs text-ash/70">Recommended</div>
-                    <div className="mt-1 font-display text-xl text-gold-2">
-                      {result.primaryEvent}
+                    <div className="mt-2 grid gap-2">
+                      {result?.recommendations.map((ev) => (
+                        <div
+                          key={ev.title}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3"
+                        >
+                          <div>
+                            <div className="font-display text-lg text-gold-2">{ev.title}</div>
+                            <div className="text-xs text-ash/70">{ev.club}</div>
+                          </div>
+                          <div className="hidden sm:flex flex-wrap justify-end gap-1">
+                            {ev.tags.slice(0, 2).map((t) => (
+                              <span
+                                key={t}
+                                className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-ash/75"
+                              >
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
 
                   <div className="mt-7 flex flex-wrap gap-3">
                     <Button href="/events">See full events</Button>
-                    <Button href="/verble" variant="ghost">Play Verble</Button>
+                    <Button href="/verble" variant="ghost">
+                      Play Verble
+                    </Button>
                   </div>
                 </div>
 
@@ -156,10 +199,15 @@ export function MoonQuiz() {
 
                   <div className="mt-5 rounded-3xl border border-white/10 bg-[radial-gradient(900px_circle_at_50%_20%,rgba(214,181,109,0.14),rgba(6,7,11,0)_60%)] p-6">
                     <div className="text-xs text-ash/70">Luna Obscura</div>
-                    <div className="mt-2 font-display text-3xl text-gold-2">{result.title}</div>
-                    <div className="mt-2 text-sm text-ash/85">{result.subtitle}</div>
+                    <div className="mt-2 font-display text-3xl text-gold-2">
+                      {result?.archetype}
+                    </div>
+                    <div className="mt-2 text-sm text-ash/85">{result?.summary}</div>
                     <div className="mt-4 text-sm text-ash/85">
-                      Recommended: <span className="text-gold-2">{result.primaryEvent}</span>
+                      Recommended:{" "}
+                      <span className="text-gold-2">
+                        {result?.recommendations?.[0]?.title ?? "—"}
+                      </span>
                     </div>
                     <div className="mt-6 text-xs text-ash/60">
                       Verba Maximus • BPHC • 31 Jan – 1 Feb
@@ -167,7 +215,7 @@ export function MoonQuiz() {
                   </div>
 
                   <div className="mt-6 text-xs text-ash/70">
-                    Want this to feel even more Pottermore? Replace the backdrop with your own low-poly forest art and add sound FX.
+                    Want this to feel even more Pottermore? Add sound FX and a “paper texture” overlay.
                   </div>
                 </div>
               </motion.div>

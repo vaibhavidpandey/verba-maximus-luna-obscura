@@ -8,7 +8,7 @@ export default function DownloadsPage() {
       <Section
         eyebrow="PDFs"
         title="Downloads"
-        desc="Brochures and docs (served from /public)."
+        desc="Relevant brochures and documents for reference"
       >
         <div className="grid gap-3 md:grid-cols-2">
           {DOWNLOADS.map((d) => (

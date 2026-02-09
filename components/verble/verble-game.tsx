@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { differenceInSeconds } from "date-fns";
 import { cn } from "@/lib/utils";
-import { FEST_DATE, keyForDate, scoreGuess, todaysSolution, isValidWord } from "@/lib/verble";
+import { FEST_DATE, keyForDate, scoreGuess, todaysSolution } from "@/lib/verble";
 import type { LetterState } from "@/lib/verble";
 import { RefreshCcw, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ type SaveState = {
 
 const ROWS = 6;
 
+
 export function VerbleGame() {
   const solution = useMemo(() => todaysSolution(new Date()), []);
   const storageKey = useMemo(() => keyForDate(new Date()), []);
@@ -25,6 +26,17 @@ export function VerbleGame() {
   const [status, setStatus] = useState<SaveState["status"]>("playing");
   const [toast, setToast] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  const [dict, setDict] = useState<Set<string> | null>(null);
+  const [dictError, setDictError] = useState<string | null>(null);
+  const [dictLoading, setDictLoading] = useState(true);
+  const [mounted, setMounted] = useState(false);
+
+  // mount
+    useEffect(() => {
+    setMounted(true);
+  }, []);
+
+
 
   // load
   useEffect(() => {
@@ -53,6 +65,36 @@ export function VerbleGame() {
     const id = window.setInterval(() => setTick((t) => t + 1), 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  // load valid guesses dictionary
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const res = await fetch("/wordlists/valid-guesses-5.txt", { cache: "force-cache" });
+        if (!res.ok) throw new Error(`Failed to load wordlist (${res.status})`);
+        const text = await res.text();
+
+        const words = text
+          .split(/\r?\n/)
+          .map((w) => w.trim().toUpperCase())
+          .filter((w) => w.length === 5 && /^[A-Z]{5}$/.test(w));
+
+        if (!cancelled) setDict(new Set(words));
+      } catch (e: any) {
+        if (!cancelled) setDictError(e?.message ?? "Failed to load wordlist.");
+      } finally {
+        if (!cancelled) setDictLoading(false);
+      }
+    }
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
 
   // keyboard input
   useEffect(() => {
@@ -121,7 +163,11 @@ export function VerbleGame() {
   function onEnter() {
     if (current.length !== 5) return flash("Five letters. One spell.");
     const guess = current.toUpperCase();
-    if (!isValidWord(guess)) return flash("Not in the lunar list.");
+
+    if (dictLoading) return flash("Loading word list...");
+    if (dictError) return flash("Word list failed to load.");
+    if (!dict?.has(guess)) return flash("Not a valid English word.");
+
     const next = [...guesses, guess];
     setGuesses(next);
     setCurrent("");
@@ -145,14 +191,27 @@ export function VerbleGame() {
   }
 
   function share() {
-    const lines = guesses.map((g) => {
-      const s = scoreGuess(g, solution);
-      return s.map((x) => (x === "correct" ? "🟨" : x === "present" ? "🟧" : "⬛")).join("");
-    });
-    const text = `Verble — Luna Obscura\n${lines.join("\n")}\n#VerbaMaximus`;
-    navigator.clipboard?.writeText(text);
-    flash("Copied to clipboard.");
-  }
+  const lines = guesses.map((g) => {
+    const s = scoreGuess(g, solution);
+    return s
+      .map((x) =>
+        x === "correct" ? "🟩" : x === "present" ? "🟨" : "⬛"
+      )
+      .join("");
+  });
+
+  const wonAt = guesses.findIndex((g) => g === solution);
+  const score =
+    wonAt !== -1 ? `${wonAt + 1}/${ROWS}` : `X/${ROWS}`;
+
+  const text = `Verble - Luna Obscura ${score}\n${lines.join(
+    "\n"
+  )}\n#VerbaMaximus`;
+
+  navigator.clipboard?.writeText(text);
+  flash("Copied to clipboard.");
+}
+
 
   function resetLocal() {
     try { localStorage.removeItem(storageKey); } catch {}
@@ -207,7 +266,7 @@ export function VerbleGame() {
             <div className="mt-6 rounded-2xl border border-gold/25 bg-gold/10 p-4 text-sm text-ash/90">
               {status === "won" ? (
                 <div>
-                  <span className="text-gold-2">You did it.</span> Moon says you’re ready.
+                  <span className="text-gold-2">You did it.</span> The Moon approves.
                 </div>
               ) : (
                 <div>
@@ -224,10 +283,11 @@ export function VerbleGame() {
           <div className="mt-2 text-sm text-ash/85">Till the gates open.</div>
 
           <div className="mt-5 grid grid-cols-4 gap-2">
-            <TimeBox label="D" value={dd} />
-            <TimeBox label="H" value={hh} />
-            <TimeBox label="M" value={mm} />
-            <TimeBox label="S" value={ss} />
+            <TimeBox label="D" value={mounted ? dd : 0} />
+            <TimeBox label="H" value={mounted ? hh : 0} />
+            <TimeBox label="M" value={mounted ? mm : 0} />
+            <TimeBox label="S" value={mounted ? ss : 0} />
+
           </div>
 
           <div className="mt-6 rounded-2xl border border-white/10 bg-obsidian/50 p-4 text-sm text-ash/85">

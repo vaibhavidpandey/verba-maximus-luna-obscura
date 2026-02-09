@@ -6,26 +6,267 @@
   color-scheme: dark;
 }
 
-html, body {
+/* One scroll container only: the document */
+html,
+body {
   height: 100%;
 }
 
+html {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
 body {
+  margin: 0;
+  max-width: 100vw;
+  overflow-x: hidden;
   @apply bg-ink text-gold-2 font-body antialiased;
 }
 
 ::selection {
-  background: rgba(214,181,109,0.22);
+  background: rgba(214, 181, 109, 0.22);
 }
 
-* {
+/* Apply scrollbar styling only to the main page scrollbar */
+html {
   scrollbar-width: thin;
   scrollbar-color: rgba(214,181,109,0.35) rgba(255,255,255,0.04);
 }
-*::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); }
-*::-webkit-scrollbar-thumb {
+
+html::-webkit-scrollbar { width: 10px; height: 10px; }
+html::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); }
+html::-webkit-scrollbar-thumb {
   background: rgba(214,181,109,0.28);
   border-radius: 999px;
   border: 2px solid rgba(255,255,255,0.04);
+}
+
+
+/* --- Veil (site-wide mode) --- */
+:root {
+  --veil-grain: 0.06;
+  --veil-glow: 0.18;
+  --veil-shimmer: 0;
+  --veil-moon: 0.12;
+}
+
+:root[data-veil="on"] {
+  --veil-grain: 0.13;
+  --veil-glow: 0.30;
+  --veil-shimmer: 1;
+  --veil-moon: 0.22;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(900px circle at 15% 10%, rgba(214,181,109,var(--veil-moon)), rgba(6,7,11,0) 55%),
+    radial-gradient(900px circle at 85% 30%, rgba(214,181,109,calc(var(--veil-moon) * 0.75)), rgba(6,7,11,0) 60%);
+  opacity: 1;
+  mix-blend-mode: screen;
+  filter: blur(0px);
+  animation: vmMoonDrift 12s ease-in-out infinite;
+}
+
+@keyframes vmMoonDrift {
+  0% { transform: translate3d(0,0,0); }
+  50% { transform: translate3d(0,-8px,0); }
+  100% { transform: translate3d(0,0,0); }
+}
+
+/* Make existing grain feel “alive” when Veil is on (if you already overlay grain elsewhere, keep this subtle) */
+.vm-grain {
+  opacity: var(--veil-grain);
+}
+
+.vm-glow {
+  box-shadow: 0 0 2.25rem rgba(214, 181, 109, var(--veil-glow));
+}
+
+/* Shimmer underline for interactive elements when Veil is on */
+:root[data-veil="on"] a,
+:root[data-veil="on"] button {
+  transition: filter 180ms ease, transform 180ms ease;
+}
+
+:root[data-veil="on"] a:hover,
+:root[data-veil="on"] button:hover {
+  filter: drop-shadow(0 0 10px rgba(214,181,109,0.18));
+}
+
+/* Veil mode ambience */
+.vm-ambient-drift {
+  background:
+    radial-gradient(900px circle at 20% 15%, rgba(214,181,109,0.10), rgba(6,7,11,0) 55%),
+    radial-gradient(800px circle at 80% 70%, rgba(214,181,109,0.08), rgba(6,7,11,0) 60%);
+  filter: blur(10px);
+  animation: vmDrift 14s ease-in-out infinite;
+}
+
+@keyframes vmDrift {
+  0%   { transform: translate3d(0px, 0px, 0px); opacity: 0.65; }
+  50%  { transform: translate3d(-18px, 10px, 0px); opacity: 1; }
+  100% { transform: translate3d(0px, 0px, 0px); opacity: 0.65; }
+}
+
+
+/* Floating title: subtle magical drift per character */
+.vm-float-title {
+  display: inline-block;
+  transform: translateZ(0);
+}
+
+.vm-float-space {
+  display: inline-block;
+  width: 0.33em;
+}
+
+.vm-float-char {
+  display: inline-block;
+  will-change: transform, filter;
+  animation: vmFloatGlyph 4.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 60ms);
+  transform-origin: 50% 80%;
+}
+
+
+/* add slight variation so it doesn't look like a wave */
+.vm-float-char:nth-child(3n) {
+  animation-duration: 5.6s;
+}
+.vm-float-char:nth-child(4n) {
+  animation-duration: 6.2s;
+}
+.vm-float-char:nth-child(5n) {
+  animation-duration: 5.1s;
+}
+
+@keyframes vmFloatGlyph {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    filter: brightness(1);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(-0.9deg);
+    filter: brightness(1.35);
+  } 
+}
+
+/* reduced motion friendly */
+@media (prefers-reduced-motion: reduce) {
+  .vm-float-char {
+    animation: none;
+  }
+}
+
+.vm-float-title:hover .vm-float-char {
+  filter: drop-shadow(0 0 10px rgba(214,181,109,0.15));
+}
+
+.vm-float-char:nth-child(odd) {
+  transform-origin: 45% 85%;
+}
+
+.vm-float-char:nth-child(even) {
+  transform-origin: 55% 80%;
+}
+
+
+@keyframes floatGlyph {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    filter: brightness(1);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(-1deg);
+    filter: brightness(1.12);
+  }
+}
+
+
+
+.animate-floatGlyph {
+  animation-name: floatGlyph;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  
+  will-change: transform, filter;
+  display: inline-block;
+}
+
+
+
+.animate-floatGlyph {
+  text-shadow:
+    0 0 6px rgba(214,181,109,0.15),
+    0 0 18px rgba(214,181,109,0.08);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-floatGlyph {
+    animation: none !important;
+  }
+}
+
+/*  Veil Sparkles  */
+html[data-veil="on"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(214,181,109,0.6), transparent),
+    radial-gradient(1px 1px at 28% 72%, rgba(214,181,109,0.45), transparent),
+    radial-gradient(1px 1px at 46% 33%, rgba(214,181,109,0.55), transparent),
+    radial-gradient(1px 1px at 61% 81%, rgba(214,181,109,0.4), transparent),
+    radial-gradient(1px 1px at 74% 21%, rgba(214,181,109,0.5), transparent),
+    radial-gradient(1px 1px at 88% 58%, rgba(214,181,109,0.45), transparent);
+  
+  animation: vmSparkleDrift 12s ease-in-out infinite;
+  opacity: 0.6;
+}
+
+
+@keyframes vmSparkleDrift {
+  0%   { transform: translateY(0); opacity: 0.45; }
+  50%  { transform: translateY(-6px); opacity: 0.65; }
+  100% { transform: translateY(0); opacity: 0.45; }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-veil="on"] body::after {
+    animation: none;
+  }
+}
+
+/* --- Veil sparkles --- */
+@keyframes vmTwinkle {
+  0%, 100% { opacity: 0.12; transform: translate3d(0,0,0) scale(0.98); }
+  50%      { opacity: 0.9;  transform: translate3d(0,-0.3px,0) scale(1.06); }
+}
+
+.vm-sparkle {
+  animation-name: vmTwinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
 }

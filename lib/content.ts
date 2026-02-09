@@ -4,7 +4,7 @@ export const FEST = {
   theme: "Luna Obscura",
   subtitle: "Dark side of the moon.",
   datesText: "January 31 – February 1, 2026",
-  venueText: "BITS Pilani Hyderabad Campus, Secunderabad, Telangana 500078.",
+  venueText: "BITS Pilani Hyderabad Campus, Secunderabad, Telangana.",
   contact: {
     phone: "+91 7993382755",
     email: "f20231117@hyderabad.bits-pilani.ac.in",
@@ -78,12 +78,12 @@ export const EVENTS = [
       {
         title: "Sherlocked",
         desc:
-          "A complex murder mystery with locked rooms, enigmas, and webs of lies. Concentrate on details—find the key, crack the case.",
+          "A complex murder mystery with locked rooms, enigmas, and webs of lies. Concentrate on details, find the key, crack the case.",
       },
       {
         title: "ARG (Alternate Reality Game)",
         desc:
-          "An immersive Discord journey into Luna Obscura: layered clues, digital exploration, and interconnected puzzles that reward observation and persistence.",
+          "An immersive Discord journey into Luna Obscura with layered clues, digital exploration, and interconnected puzzles that reward observation and persistence.",
       },
       {
         title: "Lexicon League",
@@ -113,8 +113,8 @@ export const EVENTS = [
       {
         title: "Moonlit Margins",
         desc:
-          "Creative writing across multiple forms—poetry, short fiction, journaling, argumentative writing—judged by rubric, scored, crowned.",
-        },
+          "Creative writing across multiple forms: poetry, short fiction, journaling, argumentative writing. Judged by rubric, scored, crowned.",
+      },
     ],
   },
   {
@@ -123,12 +123,12 @@ export const EVENTS = [
       {
         title: "Antakshari",
         desc:
-          "Bollywood chaos in three rounds: song guessing, dialogue delivery drama, and a song + dance challenge finale.",
+          "Bollywood chaos in three rounds: song guessing, dialogue delivery drama, and a song plus dance challenge finale.",
       },
     ],
   },
   {
-    section: "SAFL & Others",
+    section: "SAFL",
     items: [
       {
         title: "Geeta Spardha",
@@ -138,26 +138,42 @@ export const EVENTS = [
       {
         title: "Bamboozled",
         desc:
-          "Anime-level mind-games inspired by Tomodachi Game & Kakegurui. Teams of 3. 4 rounds. Eliminations. High-stakes finale.",
+          "Anime-level mind-games inspired by Tomodachi Game and Kakegurui. Teams of 3. Four rounds. Eliminations. High-stakes finale.",
       },
+    ],
+  },
+  {
+    section: "Quiz Club",
+    items: [
       {
         title: "HELM Quiz",
         desc:
-          "History, Etymology, Literature & Mythology. Prelims (20 Qs) + Finals (bounce & pounce + bonus rounds).",
+          "History, Etymology, Literature and Mythology. Prelims (20 questions) plus Finals (bounce and pounce, with bonus rounds).",
       },
+    ],
+  },
+  {
+    section: "Fashion Club",
+    items: [
       {
         title: "Prose Pose Parade",
         desc:
-          "Dress as iconic personalities/characters/literary figures and deliver a 3-minute in-character speech.",
+          "Dress as iconic personalities, characters, or literary figures and deliver a 3-minute in-character speech.",
       },
+    ],
+  },
+  {
+    section: "Music Club",
+    items: [
       {
         title: "Symphonies of the Soul",
         desc:
-          "Music club plays; you write. Live instrumental sets turned into poems and songs on the spot.",
+          "Music club plays, you write. Live instrumental sets turned into poems and songs on the spot.",
       },
     ],
   },
 ];
+
 
 export const SCHOOL_SIDEQUESTS = [
   "Handout Handicrafts",
@@ -190,7 +206,7 @@ export const PREVIOUS_SPONSORS = [
 export const PARTNERS = [
   {
     name: "Off the Shelf (Hyderabad)",
-    desc: "A fancy bookstore stall during the fest.",
+    desc: "Browse through books and printed pieces at your own pace between events and sessions.",
   },
 ];
 
